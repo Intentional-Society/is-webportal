@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'gatsby';
 import {
   bodyP, bodyUl, bodyLi, sectionHeading, subsectionHeading, linkStyle,
-  Head2026, HeaderBand, PhotoCredit, Page2026, Article2026, Divider,
+  Head2026, HeaderBand, PhotoCredit, Page2026, Article2026, Divider, RawStyle,
 } from '../components/design2026/chrome';
 import { StaticImage } from 'gatsby-plugin-image';
 
@@ -31,11 +31,19 @@ const NamedDefault = () => (
       description={PAGE.description}
     />
 
+    {/* Images below 768px are hidden rather than just not rendered, since
+        this page's images are desktop-only for mobile page weight — the
+        photo itself is still worth the bytes on a larger screen. */}
+    <RawStyle>{`
+      .about-photo-desktop { display: none; }
+      @media (min-width: 768px) { .about-photo-desktop { display: block; } }
+    `}</RawStyle>
+
     {/* ======== Article body ======== */}
     <Article2026>
 
-      {/* Moved here from the homepage, which dropped its paired photo
-          (waterfall.jpg) and this text along with it for mobile page weight. */}
+      {/* Moved here from the homepage, which paired this text with
+          waterfall.jpg. */}
       <h2 style={sectionHeading}>How Intentional Society began</h2>
       <p style={bodyP}>
         In early 2021, a small group began weekly online calls exploring the
@@ -49,6 +57,13 @@ const NamedDefault = () => (
         (perspective-taking) expansion to more parts of our lives as we "be the change"
         and embody "the more beautiful world our hearts know is possible".
       </p>
+
+      <figure className="credit-host about-photo-desktop" style={{ margin: '0 0 2.5rem', position: 'relative' }}>
+        <PhotoCredit name="Bill Claff" variant="corner" />
+        <StaticImage src="../images/photos/waterfall.jpg" alt="A small waterfall over dark rock in a quiet forest"
+          layout="constrained" width={820} aspectRatio={1.7778} placeholder="blurred" formats={['auto', 'webp', 'avif']}
+          style={{ width: '100%', borderRadius: '7px 4px 8px 3px', display: 'block' }} />
+      </figure>
 
       <Divider />
 

@@ -135,6 +135,19 @@ const NamedDefault = ({ data }) => {
         <Link to="/connect#newsletter" style={linkStyle}>Get the newsletter</Link>
       </p>
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1rem' }}>
+        {episodeLinks.map(l => (
+          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="podcast-listen" style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem',
+            background: '#FAF8F3', border: '1px solid rgba(42,42,36,0.1)', borderRadius: '6px',
+            padding: '1.1rem 1.4rem', fontFamily: sans,
+          }}>
+            <span style={{ fontSize: '18px', fontWeight: 700, color: ACCENT_DARK }}>{l.text}</span>
+            <span style={{ fontSize: '18px', color: ACCENT_DARK }}>→</span>
+          </a>
+        ))}
+      </div>
+
       <Divider />
 
       <p style={bodyP}>
@@ -159,22 +172,6 @@ const NamedDefault = ({ data }) => {
       <p style={bodyP}>
         Hosted by Shaun Button. Part of the Intentional Society community.
       </p>
-
-      <Divider />
-
-      <h2 style={sectionHeading}>Listen</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1rem' }}>
-        {episodeLinks.map(l => (
-          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="podcast-listen" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem',
-            background: '#FAF8F3', border: '1px solid rgba(42,42,36,0.1)', borderRadius: '6px',
-            padding: '1.1rem 1.4rem', fontFamily: sans,
-          }}>
-            <span style={{ fontSize: '18px', fontWeight: 700, color: ACCENT_DARK }}>{l.text}</span>
-            <span style={{ fontSize: '18px', color: ACCENT_DARK }}>→</span>
-          </a>
-        ))}
-      </div>
 
       <Divider />
 
@@ -205,16 +202,6 @@ const NamedDefault = ({ data }) => {
           </div>
         );
       })}
-
-      <Divider />
-
-      {/* DRAFT copy: confirm with James */}
-      <p style={bodyP}>
-        Want to meet people like this?{' '}
-        <Link to="/connect#connection-calls" style={linkStyle}>Join a Connection Call</Link>
-        {' · '}
-        <Link to="/connect#newsletter" style={linkStyle}>Get the newsletter</Link>
-      </p>
 
     </Article2026>
   </Page2026>
