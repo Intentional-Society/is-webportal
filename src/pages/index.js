@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, graphql, useStaticQuery } from 'gatsby';
-import { GatsbyImage, getImage, StaticImage } from 'gatsby-plugin-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 import {
   serif, sans, ACCENT, ACCENT_DARK, INK, MUTED, BODY_TEXT, PAPER, HEADING,
   sectionHeading, Head2026, PhotoCredit, Page2026, RawStyle,
@@ -10,8 +10,12 @@ import { FullBleedPhoto } from '../components/design2026/photo';
 
 // 2026 homepage redesign — self-contained, using the shared 2026 chrome
 // (components/design2026/). Light content sections alternate with darker
-// atmospheric interstitials. Torn edges are baked into the section images
-// (wood-band.png, ice-torn.png), not a CSS mask.
+// atmospheric interstitials. The interstitials were originally torn-edge
+// photos (wood-band.png, ice-torn.png) and the testimonials section sat over
+// moss.jpg; all three were dropped for mobile page weight in favor of plain
+// gradient/solid backgrounds in the same palette. The "How Intentional
+// Society began" text moved to /about, and the About section's own
+// fungus-trunk.jpg was dropped too, leaving it a single text column.
 
 // ======== Page metadata ========
 // The homepage has no header band and its title is the bare site name, so
@@ -28,19 +32,16 @@ const SAGE = '#7A9E8A';       // quote rule and mark, card fallbacks, CTA border
 const SAND = '#E8DFD0';       // light type and hero wash over dark grounds
 const CREAM = '#FAF8F3';      // light type on the dark interstitials
 const CARD_PAPER = '#FDFCF9'; // card fill, a shade lighter than PAPER
-const MOSS_TINT = '#EDF1E9';  // quotes section ground; its veil is this at 0.78
-// Darker than HEADING and ACCENT, because that veil lets enough of the moss
-// through that the standard pair goes soft.
+const MOSS_TINT = '#EDF1E9';  // quotes section's plain background (used to be moss.jpg's veil tint)
+// Darker than HEADING and ACCENT for enough contrast against that light tint.
 const QUOTES_LABEL = '#4A3B2E';
 // const QUOTES_ACCENT = '#245741'; // only the theory-of-change line used it
 
 // ======== Shared type ========
-// The Awareness · Acceptance · Integrity band. Uncapped vw, so the line holds
-// its proportion to the wood band behind it — that photo is 8:3 at every width,
-// so its height is 37vw and the type has to track the same axis. The line
-// measures ~17.4x its font size, which at 4.2vw clears the 2rem gutters down to
-// a 236px viewport; re-measure that multiplier if the words change.
-const STATEMENT_SIZE = '4.2vw';
+// The Awareness · Acceptance · Integrity band. Was uncapped vw to track the
+// wood-band.png photo behind it; now that the band is a plain gradient (no
+// image to track), this is just a clamp — tune the vw term if the words change.
+const STATEMENT_SIZE = 'clamp(1.4rem, 4.2vw, 2.2rem)';
 
 // The page's small-cap section labels.
 const smallcap = {
@@ -302,12 +303,22 @@ const NamedDefault = () => {
           <em style={{ color: ACCENT, display: 'block' }}>live more intentionally.</em>
         </h1>
         <p style={{
-          color: INK, fontSize: '20px', lineHeight: 1.7, margin: '0 auto 2.5rem',
+          color: INK, fontSize: '20px', lineHeight: 1.7, margin: '0 auto 1rem',
           maxWidth: '560px', textShadow: '0 1px 12px rgba(248,245,239,0.85)',
         }}>
           The world is moving fast. How shall we meet each moment? Intentional Society
           is a micro-society for becoming who we want to be, to face an uncertain world
           with capacity, joy, and integrity.
+        </p>
+        {/* Plain-language orientation for a first-time visitor, right under the
+            poetic framing above rather than replacing it. */}
+        <p style={{
+          color: MUTED, fontSize: '16px', lineHeight: 1.6, margin: '0 auto 2.5rem',
+          maxWidth: '520px', textShadow: '0 1px 12px rgba(248,245,239,0.85)',
+        }}>
+          Concretely: we're a free, peer-led community that meets on video calls — not a
+          residential intentional community — built around relational practice and
+          personal growth.
         </p>
         {/* Scroll cue. The <a> carries the accessible name; the SVG is decorative. */}
         <a href="#three-moves" aria-label="Scroll down to the next section"
@@ -381,117 +392,54 @@ const NamedDefault = () => {
     </section>
 
     {/* ======== Interstitial: the three moves ======== */}
-    {/* wood-band.png carries its own ragged edges; the negative margin pulls it
-        up to tear into the hero. The overlap needs both axes — the band's height
-        tracks viewport width (1600x600 at width:100%), the hero it covers tracks
-        height — so max() splits the range at their crossover, aspect 13/9 ≈ 1.44.
-        vh governs phones and tablets, vw every landscape desktop; dial the vw
-        term for big displays, the vh term for phones. The flat 20px on top is a
-        hand-tuned lift, the same at every size. */}
+    {/* wood-band.png was dropped for mobile page weight — this is a plain
+        gradient band in its place, so no torn-edge overlap math is needed. */}
     <section id="three-moves" style={{
-      position: 'relative', zIndex: 3, marginTop: 'calc(-1 * (max(13vh, 9vw) + 20px))', textAlign: 'center',
+      textAlign: 'center', padding: '3.5rem 2rem',
+      background: 'linear-gradient(165deg,#3B2F22 0%,#241F1A 100%)',
       scrollMarginTop: NAV_OFFSET, /* clears the fixed nav */
     }}>
-      <StaticImage src="../images/photos/wood-band.png" alt="" layout="fullWidth"
-        placeholder="none" formats={['auto', 'webp']}
-        style={{ display: 'block', width: '100%', pointerEvents: 'none' }} />
       <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2,
+        fontFamily: serif, fontSize: STATEMENT_SIZE, fontWeight: 300,
+        letterSpacing: '0.08em', color: SAND, lineHeight: 1.4,
       }}>
-        <div style={{ padding: '0 2rem', textAlign: 'center' }}>
-          <div style={{
-            fontFamily: serif, fontSize: STATEMENT_SIZE, fontWeight: 300,
-            letterSpacing: '0.08em', color: SAND, lineHeight: 1.4,
-          }}>
-            Awareness <span style={moveSeparator}>·</span> Acceptance <span style={moveSeparator}>·</span> Integrity
-          </div>
-        </div>
+        Awareness <span style={moveSeparator}>·</span> Acceptance <span style={moveSeparator}>·</span> Integrity
       </div>
     </section>
 
     {/* ======== About ======== */}
-    {/* 5rem top: this now follows the wood band directly. */}
+    {/* "How Intentional Society began" used to open this section (paired with
+        waterfall.jpg) but moved to /about, and this text's own fungus-trunk.jpg
+        was dropped — both for mobile page weight — leaving a single text column. */}
     <section style={{ background: PAPER, padding: '5rem 2rem 8.5rem' }}>
-      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '3rem', alignItems: 'center',
-        }}>
-          <figure className="credit-host" style={{ margin: 0, position: 'relative' }}>
-            <PhotoCredit name="Bill Claff" variant="corner" />
-            <StaticImage src="../images/photos/waterfall.jpg" alt="A small waterfall over dark rock in a quiet forest"
-              layout="constrained" width={640} aspectRatio={0.8} placeholder="blurred" formats={['auto', 'webp', 'avif']}
-              style={{ width: '100%', borderRadius: '7px 4px 8px 3px', display: 'block' }} />
-          </figure>
-          <div>
-            <h2 style={{ ...sectionHeading, margin: '0 0 0.8rem' }}>
-              How Intentional Society began
-            </h2>
-            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1rem', lineHeight: 1.7 }}>
-              In early 2021, a small group began weekly online calls exploring the
-              intersection of relational practices with adult development psychology,
-              seeking to marry theory with practice and understand <em>how</em> we can grow
-              big enough to handle anything life throws at us.
-            </p>
-            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: 0, lineHeight: 1.7 }}>
-              Five+ years and hundreds of gatherings later, we now make up a network of
-              relationships and an ecosystem of affiliated spaces, integrating developmental
-              (perspective-taking) expansion to more parts of our lives as we "be the change"
-              and embody "the more beautiful world our hearts know is possible".
-            </p>
-          </div>
-        </div>
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '3rem', marginTop: '3rem', alignItems: 'center',
-        }}>
-          <div>
-            <h2 style={{ ...sectionHeading, margin: '0 0 0.8rem' }}>
-              What it means
-            </h2>
-            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1.2rem', lineHeight: 1.7 }}>
-              Intentional Society isn't one place or one thing you do. It's a stance, a way
-              of being — with your evolving self, with others, and with the world around you.
-              We offer spaces for increasing capacity: small group practice spaces, training 
-              spaces, a congregational space, and a livelihood-workshopping space, 
-              loosely linked by a networked relational web which connects and
-              celebrates a multiplicity of journeys. The chaotic complexity of this world is
-              calling each of us to source and lead as best we can, and so we choose to grow
-              our capacity for wise and loving responsiveness.
-            </p>
-            <Link to="/about" style={{ fontFamily: serif, fontStyle: 'italic', fontWeight: 500, fontSize: '17px', color: ACCENT, textDecoration: 'none' }}>
-              More about us →
-            </Link>
-          </div>
-          <figure className="credit-host" style={{ margin: 0, position: 'relative' }}>
-            <PhotoCredit name="Bill Claff" variant="corner" />
-            <StaticImage src="../images/photos/fungus-trunk.jpg" alt="Layers of turkey-tail fungus climbing a mossy trunk"
-              layout="constrained" width={640} aspectRatio={0.8} placeholder="blurred" formats={['auto', 'webp', 'avif']}
-              style={{ width: '100%', borderRadius: '4px 8px 3px 7px', display: 'block' }} />
-          </figure>
-        </div>
+      <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+        <h2 style={{ ...sectionHeading, margin: '0 0 0.8rem' }}>
+          What it means
+        </h2>
+        <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1.2rem', lineHeight: 1.7 }}>
+          Intentional Society isn't one place or one thing you do. It's a stance, a way
+          of being — with your evolving self, with others, and with the world around you.
+          We offer spaces for increasing capacity: small group practice spaces, training
+          spaces, a congregational space, and a livelihood-workshopping space,
+          loosely linked by a networked relational web which connects and
+          celebrates a multiplicity of journeys. The chaotic complexity of this world is
+          calling each of us to source and lead as best we can, and so we choose to grow
+          our capacity for wise and loving responsiveness.
+        </p>
+        <Link to="/about" style={{ fontFamily: serif, fontStyle: 'italic', fontWeight: 500, fontSize: '17px', color: ACCENT, textDecoration: 'none' }}>
+          More about us →
+        </Link>
       </div>
     </section>
 
     {/* ======== Interstitial: the mission ======== */}
-    {/* ice-torn.png already carries transparent, ragged top/bottom edges — no CSS mask needed. */}
-    <section className="credit-host" style={{
-      position: 'relative', zIndex: 3,
-      minHeight: '460px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+    {/* ice-torn.png was dropped for mobile page weight — this gradient is the
+        same dark wash that used to sit over the photo, now the background itself. */}
+    <section style={{
+      minHeight: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: 'radial-gradient(ellipse at 50% 50%, rgba(28,38,46,1) 0%, rgba(18,26,32,1) 55%, rgba(12,18,24,1) 100%)',
     }}>
-      {/* Transparent ragged top/bottom edges must show the PAPER sections
-          through them, so placeholder="none" — a blur-up layer would fill the
-          torn edges with a colored rectangle. */}
-      <StaticImage src="../images/bands/ice-torn.png" alt="" layout="fullWidth"
-        placeholder="none" formats={['auto', 'webp']} objectFit="cover" objectPosition="center"
-        style={{ position: 'absolute', inset: 0, height: '100%', zIndex: 0 }} />
-      <PhotoCredit name="Karla" variant="overlay" />
-      <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1,
-        background: 'radial-gradient(ellipse at 50% 50%, rgba(12,18,24,0.62) 0%, rgba(12,18,24,0.42) 55%, transparent 80%), linear-gradient(180deg, rgba(12,18,24,0.55) 0%, rgba(12,18,24,0.45) 50%, rgba(12,18,24,0.62) 100%)',
-      }} />
-      <div style={{ textAlign: 'center', padding: '4rem 2rem', position: 'relative', zIndex: 2 }}>
+      <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
         <div style={{ ...smallcap, color: SAND, marginBottom: '0.5rem' }}>Our mission:</div>
         {/* Set as verse — each line its own block, so the authored breaks hold. */}
         <p style={{
@@ -570,12 +518,9 @@ const NamedDefault = () => {
     </section>
 
     {/* ======== Interstitial: testimonials ======== */}
-    <section style={{
-      position: 'relative', background: MOSS_TINT,
-      padding: '4rem 2rem 5rem', overflow: 'hidden',
-    }}>
-      <FullBleedPhoto image="moss.jpg" focus="center" />
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1, background: 'rgba(237,241,233,0.78)' }} />
+    {/* moss.jpg was dropped for mobile page weight — MOSS_TINT (the color the
+        photo's overlay used to tint toward) is now the section's own background. */}
+    <section style={{ background: MOSS_TINT, padding: '4rem 2rem 5rem' }}>
       {/* Commented out for now; the tocLine/tocJoin/tocKey styles above are too.
 
           The band above names the moves; this names what they add up to. A flex
@@ -597,7 +542,7 @@ const NamedDefault = () => {
         </h2>
       </div>
       */}
-      <div style={{ position: 'relative', zIndex: 2, maxWidth: '900px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
         <div style={{ ...smallcap, color: QUOTES_LABEL, textAlign: 'center', marginBottom: '1.2rem' }}>
           What's our vibe? Quotes from Community:
         </div>

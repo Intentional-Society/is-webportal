@@ -291,7 +291,7 @@ cards, which deliberately carry the band photo of the page each one links to:
 | Photo | Pages |
 | --- | --- |
 | `hero` | home |
-| `moss` | home (testimonials), orientation |
+| `moss` | orientation |
 | `crescent-butterflyweed` | about, branding |
 | `crystals-header` | contact, web, home (card) |
 | `turkeytail-log` | community, home (card) |
@@ -333,14 +333,24 @@ Self-contained page on the shared 2026 chrome above, images in
 `static/design2026/`. Section rhythm alternates main content (light,
 informational) with interstitials (darker, atmospheric):
 Hero → three moves → About (links to /about) → mission → nav-to-spaces cards
-(3, not 4) → testimonials → call to action → footer. Torn-paper edges are
-baked into the section images themselves rather than cut by a CSS mask:
-`wood-band.png` (three moves) and `ice-torn.png` (mission) carry transparent,
-ragged top/bottom edges in their own alpha channel — the wood band overlaps
-the hero via a negative margin, and ice-torn.png's edges just reveal the
-cream page background around it. Newsletter signup and the Connection Call
-live on `/connect`, under the anchors `#newsletter` and
-`#connection-calls`.
+(3, not 4) → testimonials → call to action → footer. The hero's poetic
+framing ("collapse/abundance/change is arriving...") is followed by a short
+plain-language sentence saying concretely what IS is, for a first-time
+visitor — added rather than replacing the existing copy.
+
+The three moves and mission interstitials, and the testimonials section's
+background, used to be torn-paper-edged photos (`wood-band.png`,
+`ice-torn.png`, `moss.jpg`) carrying their own transparent ragged edges in
+their alpha channel. All three were dropped for mobile page weight in favor
+of plain gradient/solid backgrounds in the same palette — so there's no
+torn-edge overlap math (negative margins, `max(vh, vw)`) left on this page.
+The About section's "How Intentional Society began" text (paired with
+`waterfall.jpg`) moved to `/about`, which opens with it now; the About
+section's own "What it means" text lost its paired photo (`fungus-trunk.jpg`)
+and is a single text column. The four nav-to-spaces cards and the hero photo
+(`hero.jpg`) were kept — those carry real content/signifiers rather than
+pure atmosphere. Newsletter signup and the Connection Call live on
+`/connect`, under the anchors `#newsletter` and `#connection-calls`.
 
 ### `/web` page
 `src/pages/web.js` — the IS Web page, describing the relational web, its

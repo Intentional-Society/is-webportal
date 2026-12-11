@@ -34,6 +34,24 @@ const NamedDefault = () => (
     {/* ======== Article body ======== */}
     <Article2026>
 
+      {/* Moved here from the homepage, which dropped its paired photo
+          (waterfall.jpg) and this text along with it for mobile page weight. */}
+      <h2 style={sectionHeading}>How Intentional Society began</h2>
+      <p style={bodyP}>
+        In early 2021, a small group began weekly online calls exploring the
+        intersection of relational practices with adult development psychology,
+        seeking to marry theory with practice and understand <em>how</em> we can grow
+        big enough to handle anything life throws at us.
+      </p>
+      <p style={bodyP}>
+        Five+ years and hundreds of gatherings later, we now make up a network of
+        relationships and an ecosystem of affiliated spaces, integrating developmental
+        (perspective-taking) expansion to more parts of our lives as we "be the change"
+        and embody "the more beautiful world our hearts know is possible".
+      </p>
+
+      <Divider />
+
       <h2 style={sectionHeading}>Why we're here</h2>
       <p style={bodyP}>
         Why? The complexity of the evolving world calls us to be wise enough to handle our
