@@ -77,6 +77,18 @@ const episodes = [
     ],
     themes: 'soul work, soul logic, dark night of the soul, beauty as guide, spiritual intelligence, imaginal practices, psychopomp work, meaning crisis, acceptance',
   },
+  {
+    slug: 'ep5-robert-cobbold',
+    title: 'Episode 5 — Robert Cobbold: Bringing the Big Picture to Work',
+    guest: 'Robert Cobbold, creator of The Conscious Evolution Podcast',
+    recorded: '2026',
+    body: [
+      "This episode's a bit different. Robert Cobbold is a fellow podcaster and the creator of The Conscious Evolution Podcast, and he's just finished series two, The Journey Within.",
+      'Robert shares how a flash of awakening at a music festival led to newfound sensitivity, years of anxiety, and a long process of integration. He went looking for the secretive Sufis, found a teacher who could put a finger on exactly what he was carrying, and stumbled onto a manifesto that gave him a purpose. After years of failing to explain cultural evolution to people in the pub, he made a podcast instead.',
+      "Unlike most of Shaun's guests, Robert hasn't left the mainstream. He's now head of sales at a reforestation company in Spain, trying to keep the bigger picture alive in a world that reduces a rainforest to a ton of odourless gas. They talk about left brain and right brain, red world and blue world, being a sensitive person in a results-driven job, and the balance between meaning and making a living.",
+    ],
+    themes: 'spiritual awakening, Sufism, conscious evolution, left brain and right brain, carbon markets and nature valuation, reforestation, meaning and livelihood, being of service',
+  },
 ];
 
 const episodeMeta = { fontSize: '15px', color: MUTED, margin: '0.2rem 0 0.9rem', lineHeight: 1.6 };
@@ -135,6 +147,19 @@ const NamedDefault = ({ data }) => {
         <Link to="/connect#newsletter" style={linkStyle}>Get the newsletter</Link>
       </p>
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1rem' }}>
+        {episodeLinks.map(l => (
+          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="podcast-listen" style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem',
+            background: '#FAF8F3', border: '1px solid rgba(42,42,36,0.1)', borderRadius: '6px',
+            padding: '1.1rem 1.4rem', fontFamily: sans,
+          }}>
+            <span style={{ fontSize: '18px', fontWeight: 700, color: ACCENT_DARK }}>{l.text}</span>
+            <span style={{ fontSize: '18px', color: ACCENT_DARK }}>→</span>
+          </a>
+        ))}
+      </div>
+
       <Divider />
 
       <p style={bodyP}>
@@ -159,22 +184,6 @@ const NamedDefault = ({ data }) => {
       <p style={bodyP}>
         Hosted by Shaun Button. Part of the Intentional Society community.
       </p>
-
-      <Divider />
-
-      <h2 style={sectionHeading}>Listen</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1rem' }}>
-        {episodeLinks.map(l => (
-          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="podcast-listen" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem',
-            background: '#FAF8F3', border: '1px solid rgba(42,42,36,0.1)', borderRadius: '6px',
-            padding: '1.1rem 1.4rem', fontFamily: sans,
-          }}>
-            <span style={{ fontSize: '18px', fontWeight: 700, color: ACCENT_DARK }}>{l.text}</span>
-            <span style={{ fontSize: '18px', color: ACCENT_DARK }}>→</span>
-          </a>
-        ))}
-      </div>
 
       <Divider />
 
@@ -205,16 +214,6 @@ const NamedDefault = ({ data }) => {
           </div>
         );
       })}
-
-      <Divider />
-
-      {/* DRAFT copy: confirm with James */}
-      <p style={bodyP}>
-        Want to meet people like this?{' '}
-        <Link to="/connect#connection-calls" style={linkStyle}>Join a Connection Call</Link>
-        {' · '}
-        <Link to="/connect#newsletter" style={linkStyle}>Get the newsletter</Link>
-      </p>
 
     </Article2026>
   </Page2026>

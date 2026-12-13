@@ -291,7 +291,7 @@ cards, which deliberately carry the band photo of the page each one links to:
 | Photo | Pages |
 | --- | --- |
 | `hero` | home |
-| `moss` | home (testimonials), orientation |
+| `moss` | home (testimonials, desktop only), orientation |
 | `crescent-butterflyweed` | about, branding |
 | `crystals-header` | contact, web, home (card) |
 | `turkeytail-log` | community, home (card) |
@@ -332,14 +332,53 @@ Practice/FAQ `<summary>` text (`practiceSummary`/`faqSummary`) is 1.4rem.
 Self-contained page on the shared 2026 chrome above, images in
 `static/design2026/`. Section rhythm alternates main content (light,
 informational) with interstitials (darker, atmospheric):
-Hero → three moves → About (links to /about) → mission → nav-to-spaces cards
-(3, not 4) → testimonials → call to action → footer. Torn-paper edges are
-baked into the section images themselves rather than cut by a CSS mask:
-`wood-band.png` (three moves) and `ice-torn.png` (mission) carry transparent,
-ragged top/bottom edges in their own alpha channel — the wood band overlaps
-the hero via a negative margin, and ice-torn.png's edges just reveal the
-cream page background around it. Newsletter signup and the Connection Call
-live on `/connect`, under the anchors `#newsletter` and
+Hero → three moves → "Who We Are" (links to /about) → nav-to-spaces cards (4,
+one row on desktop) → mission → testimonials → call to action → footer. The
+hero's poetic framing ("collapse/abundance/change is arriving...") is its
+only copy now — an added plain-language explainer sentence was tried and then
+removed again.
+
+Five of this page's images — the three moves and mission interstitials'
+torn-paper-edged photos (`wood-band.png`, `ice-torn.png`) and the testimonials
+section's background (`moss.jpg`), plus the "Who We Are" and (moved-to-/about)
+"How Intentional Society began" sections' paired photos (`fungus-trunk.jpg`,
+`waterfall.jpg`) — are hidden below a 768px breakpoint for mobile page
+weight, shown at and above it exactly as before. The toggle is one pair of
+classes defined once (`.homepage-photo-desktop` / `.homepage-fallback-mobile`,
+both `!important` since a plain class can't reliably beat a component's own
+inline `display`), not a media query repeated per section. Where hiding the
+photo would leave a gap (the three moves and mission interstitials), a
+`.homepage-fallback-mobile` sibling renders a plain gradient instead,
+matching the photo's palette; the mission verse itself lives once, in a
+shared `MissionVerse` component, so it's never duplicated between the two
+versions — including the duplication bug that shipped briefly when the
+fallback's own inline `display: flex` beat the hide rule and showed both at
+once (fixed by giving flex variants their own higher-specificity class,
+`.mission-flex`, rather than forcing every desktop variant to the same
+`display: block`). Where hiding the photo doesn't need a layout fallback (the
+two paired-photo sections), the image is just hidden outright and the
+sibling text column takes the full width on its own.
+
+`wood-band.png`'s own torn edges are uneven — at its thinnest column there's
+much more empty space between the edge and the "Awareness · Acceptance ·
+Integrity" text than elsewhere. Cropping it tighter (object-fit + a custom
+aspectRatio) was tried first, but a crop only deletes wood at the edges, and
+there's little spare margin at that column before a crop starts flattening a
+peak elsewhere into a hard straight line. `WOOD_BAND_HEIGHT_VW` /
+`WOOD_BAND_SCALE_Y` instead squish the whole image vertically (`transform:
+scaleY(...)`, centered in a shorter fixed-height wrapper) — both torn edges
+move toward the text with nothing cropped off, at any amount. The overlap
+that pulls this band up to tear into the hero (`marginTop`, a negative
+`max(13vh, 9vw) + 20px`) is separately capped at `15vh`: uncapped, a short
+wide window (1400x650 was the case that first showed it) pulled the band up
+far enough to cover the hero's scroll-cue arrow.
+
+The nav-to-spaces cards are one `.space-card-grid` for all four, auto-fit
+below 900px (wherever that wraps to) and forced to `repeat(4, 1fr)` at and
+above it — the fourth card (the IS Web) used to be set apart as a separate,
+wider "`.space-card-wide`" element below the other three; it's now just the
+fourth item in the same grid, same size as the rest. Newsletter signup and
+the Connection Call live on `/connect`, under the anchors `#newsletter` and
 `#connection-calls`.
 
 ### `/web` page

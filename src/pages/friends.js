@@ -7,7 +7,10 @@ import {
 // 2026 redesign of the Friends page — self-contained page ported from the
 // Claude Design mockup, using the shared 2026 chrome (components/design2026/).
 // Logos live in static/images/logos/; entries without a logo render an
-// initials circle.
+// initials circle. `fit` overrides the logo's object-fit (default 'cover')
+// for a non-square logo that 'cover' would crop into — Conscious Evolution's
+// is 66x49, wider than the 64x64 circle, so 'contain' keeps the whole mark
+// visible instead of cropping its sides.
 
 // This page's own words, read by both the header band and the document head.
 const PAGE = {
@@ -21,6 +24,7 @@ const friendsList = [
   { name: 'Building Belonging', website: 'https://www.buildingbelonging.us/', image: '/images/logos/building-belonging.png', description: 'A home for people committed to building a world where everyone belongs, sourced by Brian Stout.' },
   { name: 'Collective Presencing', website: 'https://www.collectivepresencing.org/', image: '/images/logos/collective-presencing.png', description: 'A collective practice using the wisdom of the people gathered to act in more life-affirming ways through emergent dialogue.' },
   { name: 'Communication Dojo', website: 'https://www.startercultures.us/creative-offerings/communication-dojo', image: '/images/logos/communication-dojo.png', description: 'A structured practice space for relational and communication skills — nonviolent communication, liberating structures, circling, theory U, T-group, Bohm dialogue, authentic relating.' },
+  { name: 'Conscious Evolution', website: 'https://www.consciousevolution.co.uk/podcast', image: '/images/logos/conscious-evolution.webp', fit: 'contain', description: 'A podcast exploring how humanity\'s interlocking crises — polarization, ecological breakdown, a crisis of meaning — may turn on who we become as well as what we do, through conversations with scientists, indigenous wisdom keepers, and spiritual teachers.' },
   { name: 'Denizen', website: 'https://www.becomingdenizen.com/', image: '/images/logos/denizen.jpeg', description: 'A platform for conversations and learning about systems change, governance, and future societies.' },
   { name: 'Emergent Commons', website: 'https://emergent-commons.mn.co/', image: '/images/logos/emergent-commons.png', description: 'A member- and volunteer-supported community that emerged from the work of Rebel Wisdom — a collaborative space for systems-change practitioners.' },
   { name: 'Enspiral', website: 'https://www.enspiral.com/', image: '/images/logos/enspiral.png', description: 'Originally a collective of New Zealand freelancers, hugely influential in co-ops and self-managed organizations. We\'ve taken wisdom from their handbook, practices, and ventures including Greaterthan, The Hum, and Loomio.' },
@@ -66,7 +70,7 @@ const NamedDefault = () => (
           paddingBottom: '1.4rem', marginBottom: '1.4rem', borderBottom: '1px solid rgba(42,42,36,0.08)',
         }}>
           {f.image ? (
-            <img src={f.image} alt={f.name} style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, background: '#F2EDE4' }} />
+            <img src={f.image} alt={f.name} style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: f.fit || 'cover', flexShrink: 0, background: '#F2EDE4' }} />
           ) : (
             <div style={{
               width: '64px', height: '64px', borderRadius: '50%', flexShrink: 0, background: '#E5EDE6',

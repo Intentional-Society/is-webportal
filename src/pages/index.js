@@ -10,8 +10,18 @@ import { FullBleedPhoto } from '../components/design2026/photo';
 
 // 2026 homepage redesign — self-contained, using the shared 2026 chrome
 // (components/design2026/). Light content sections alternate with darker
-// atmospheric interstitials. Torn edges are baked into the section images
-// (wood-band.png, ice-torn.png), not a CSS mask.
+// atmospheric interstitials. Below the 768px ".homepage-photo-desktop"
+// breakpoint (defined once, just above the three moves section), five of
+// this page's images are hidden for mobile page weight: the three moves and
+// mission interstitials' torn-edge photos (wood-band.png, ice-torn.png) and
+// the testimonials section's background (moss.jpg) swap to a plain
+// gradient/flat-color fallback in the same palette; the About section's
+// fungus-trunk.jpg is just hidden outright, its grid collapsing to a single
+// text column. All five are untouched at and above 768px. The hero photo and
+// the four nav-to-spaces card thumbnails are never hidden — those carry real
+// content/signifiers rather than pure atmosphere. "How Intentional Society
+// began" (paired with waterfall.jpg) moved to open /about instead, unrelated
+// to the mobile-weight work.
 
 // ======== Page metadata ========
 // The homepage has no header band and its title is the bare site name, so
@@ -28,7 +38,7 @@ const SAGE = '#7A9E8A';       // quote rule and mark, card fallbacks, CTA border
 const SAND = '#E8DFD0';       // light type and hero wash over dark grounds
 const CREAM = '#FAF8F3';      // light type on the dark interstitials
 const CARD_PAPER = '#FDFCF9'; // card fill, a shade lighter than PAPER
-const MOSS_TINT = '#EDF1E9';  // quotes section ground; its veil is this at 0.78
+const MOSS_TINT = '#EDF1E9';  // quotes section ground; its veil is this at 0.78 (desktop only — see moss.jpg below)
 // Darker than HEADING and ACCENT, because that veil lets enough of the moss
 // through that the standard pair goes soft.
 const QUOTES_LABEL = '#4A3B2E';
@@ -36,11 +46,22 @@ const QUOTES_LABEL = '#4A3B2E';
 
 // ======== Shared type ========
 // The Awareness · Acceptance · Integrity band. Uncapped vw, so the line holds
-// its proportion to the wood band behind it — that photo is 8:3 at every width,
-// so its height is 37vw and the type has to track the same axis. The line
-// measures ~17.4x its font size, which at 4.2vw clears the 2rem gutters down to
-// a 236px viewport; re-measure that multiplier if the words change.
+// its proportion to the wood band behind it as both scale with viewport width
+// (WOOD_BAND_HEIGHT_VW below is a vw value too, so the ratio between them
+// holds regardless of its exact number). The line measures ~17.4x its font
+// size, which at 4.2vw clears the 2rem gutters down to a 236px viewport;
+// re-measure that multiplier if the words change. Only used above the mobile
+// breakpoint, where the photo band renders — the mobile fallback band (no
+// photo, for page weight) uses its own clamp instead.
 const STATEMENT_SIZE = '4.2vw';
+const STATEMENT_SIZE_MOBILE = 'clamp(1.4rem, 4.2vw, 2.2rem)';
+
+// wood-band.png is 1600x600 (aspect 2.667), 37.5vw tall at its natural size.
+// WOOD_BAND_HEIGHT_VW is the visible band's actual height — shorter, to bring
+// its torn edges closer to the text — and WOOD_BAND_SCALE_Y is the vertical
+// squish (scaleY) that gets it there without cropping any of the artwork off.
+const WOOD_BAND_HEIGHT_VW = 20;
+const WOOD_BAND_SCALE_Y = WOOD_BAND_HEIGHT_VW / 37.5;
 
 // The page's small-cap section labels.
 const smallcap = {
@@ -52,6 +73,10 @@ const smallcap = {
 // One major radius and one minor, alternating axes: TL/BR are 38 across by 20
 // down, TR/BL the reverse.
 const CARD_RADIUS = '38px 20px / 20px 38px';
+// auto-fit below 900px (same breakpoint Nav2026 collapses at) so tablet/phone
+// keep wrapping to however many columns fit; desktop forces exactly 4 so all
+// four cards — the web card included, no longer set apart as "wide" — sit in
+// one row (see the .space-card-grid media query below).
 const cardGrid = {
   display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem',
 };
@@ -111,28 +136,28 @@ const spaces = [
   },
 ];
 
-// The wide fourth card, below the grid rather than in it.
+// The fourth card — same grid, same size as the other three.
 const webCard = {
-  title: 'Be a part of the extended web',
+  title: 'Connect to the extended web',
   to: '/web',
   photo: 'crystals',
   alt: 'Interlocking crystals in vivid colour under a polarizing microscope',
   credit: 'Bill Claff',
   fallback: 'linear-gradient(135deg,#E8B24A 0%,#8A6FA8 100%)',
-  text: "I'm already a friend and ally to this ethos and the people who are living it. I want to be connected and weave across the ecosystem as opportunities arise.",
+  text: 'I want to be connected and weave across the ecosystem as opportunities arise.',
   cta: 'The IS Web',
 };
 
 // Every card is one <a>; .space-card in the section's <style> block carries the
 // border, shadow, hover lift and CTA type that make it read as a target.
-const SpaceCard = ({ card, image, wide }) => (
-  <Link className={`space-card${wide ? ' space-card-wide' : ''}`} to={card.to} style={cardBox}>
+const SpaceCard = ({ card, image }) => (
+  <Link className="space-card" to={card.to} style={cardBox}>
     <div className="credit-host space-card-photo" style={{ ...cardPhoto, background: card.fallback }}>
       <GatsbyImage image={image} alt={card.alt} objectFit="cover" style={cardPhotoImage} />
       <PhotoCredit name={card.credit} variant="overlay" inset={8} />
     </div>
     <h3 style={cardHeading}>{card.title}</h3>
-    <p style={cardText}>{card.text}</p>
+    {card.text && <p style={cardText}>{card.text}</p>}
     <span className="space-card-cta">
       <span className="space-card-arrow" aria-hidden="true">→</span>
       <span className="space-card-cta-text">{card.cta}</span>
@@ -161,8 +186,8 @@ const quotePair = {
   gap: '2rem', marginTop: '2rem',
 };
 
-const Quote = ({ who, children }) => (
-  <div style={quoteBox}>
+const Quote = ({ who, children, style }) => (
+  <div style={{ ...quoteBox, ...style }}>
     <div style={quoteMark} aria-hidden="true">“</div>
     <blockquote style={quoteText}>{children}</blockquote>
     <div style={quoteAttrib}>— {who}</div>
@@ -200,6 +225,27 @@ const moveSeparator = { padding: '0 0.32em' };
 
 // 700 is a real self-hosted Cormorant italic face, not a synthesised bold.
 const missionKey = { fontWeight: 700 };
+
+// Shared between the mission interstitial's desktop (over ice-torn.png) and
+// mobile (over a plain gradient, for page weight) variants, so the verse
+// itself is never duplicated in the JSX.
+const MissionVerse = () => (
+  <>
+    <div style={{ ...smallcap, color: SAND, marginBottom: '0.5rem' }}>Our mission:</div>
+    {/* Set as verse — each line its own block, so the authored breaks hold. */}
+    <p style={{
+      fontFamily: serif, fontSize: 'clamp(1.4rem,2.5vw,2rem)', fontStyle: 'italic', fontWeight: 400,
+      color: CREAM, maxWidth: '600px', margin: '0 auto', lineHeight: 1.5,
+      textShadow: '0 2px 22px rgba(8,12,16,0.9), 0 1px 4px rgba(8,12,16,0.8)',
+    }}>
+      <span style={{ display: 'block' }}>Those who together are <strong style={missionKey}>becoming</strong></span>
+      <span style={{ display: 'block' }}>the people we <strong style={missionKey}>want</strong> to <strong style={missionKey}>be</strong></span>
+      <span style={{ display: 'block' }}>and <strong style={missionKey}>doing</strong> what we <strong style={missionKey}>value</strong></span>
+      <span style={{ display: 'block' }}>in growing <strong style={missionKey}>integrity</strong> relating to</span>
+      <span style={{ display: 'block' }}>each other, ourselves, and the world</span>
+    </p>
+  </>
+);
 
 // ======== Hero scroll cue ========
 // `scroll-behavior: smooth` has no duration knob and Chrome's own reads as
@@ -380,91 +426,142 @@ const NamedDefault = () => {
       </div>
     </section>
 
+    {/* Below 768px, every ".homepage-photo-desktop" image/band on this page
+        is hidden and its ".homepage-fallback-*" sibling shown instead — the
+        mobile page-weight fix, applied without touching desktop at all.
+        !important on both, since a plain class rule can't reliably win
+        against whatever inline style an individual block sets. The mission
+        section's two blocks need `display: flex` (to center their content)
+        rather than the `block` every other block here gets when shown, so
+        they also carry "mission-flex", a second class whose higher
+        specificity (two classes, not one) lets its flex override win over
+        the generic block rule despite both being !important. */}
+    <RawStyle>{`
+      .homepage-photo-desktop { display: none !important; }
+      .homepage-fallback-mobile { display: block !important; }
+      .homepage-fallback-mobile.mission-flex { display: flex !important; }
+      @media (min-width: 768px) {
+        .homepage-photo-desktop { display: block !important; }
+        .homepage-photo-desktop.mission-flex { display: flex !important; }
+        .homepage-fallback-mobile { display: none !important; }
+        /* Same specificity as the unconditional flex rule above — wins on
+           source order (this comes later), so the fallback actually hides
+           at desktop widths instead of the flex rule beating the plain
+           ".homepage-fallback-mobile { display: none }" rule just above. */
+        .homepage-fallback-mobile.mission-flex { display: none !important; }
+      }
+    `}</RawStyle>
+
     {/* ======== Interstitial: the three moves ======== */}
     {/* wood-band.png carries its own ragged edges; the negative margin pulls it
         up to tear into the hero. The overlap needs both axes — the band's height
-        tracks viewport width (1600x600 at width:100%), the hero it covers tracks
-        height — so max() splits the range at their crossover, aspect 13/9 ≈ 1.44.
-        vh governs phones and tablets, vw every landscape desktop; dial the vw
-        term for big displays, the vh term for phones. The flat 20px on top is a
-        hand-tuned lift, the same at every size. */}
-    <section id="three-moves" style={{
-      position: 'relative', zIndex: 3, marginTop: 'calc(-1 * (max(13vh, 9vw) + 20px))', textAlign: 'center',
-      scrollMarginTop: NAV_OFFSET, /* clears the fixed nav */
-    }}>
-      <StaticImage src="../images/photos/wood-band.png" alt="" layout="fullWidth"
-        placeholder="none" formats={['auto', 'webp']}
-        style={{ display: 'block', width: '100%', pointerEvents: 'none' }} />
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2,
+        tracks viewport width, the hero it covers tracks height — so max() splits
+        the range at their crossover, aspect 13/9 ≈ 1.44. vh governs phones and
+        tablets, vw every landscape desktop; dial the vw term for big displays,
+        the vh term for phones. The flat 20px on top is a hand-tuned lift, the
+        same at every size. The outer min(...,15vh) caps the overlap on a short,
+        wide window — at 1400x650 the uncapped formula pulled the band up far
+        enough to cover the hero's scroll-cue arrow; 15vh leaves the arrow clear
+        while barely changing the overlap at normal desktop proportions. Mobile
+        gets a plain gradient band instead (no photo, for page weight), so none
+        of this overlap math applies there — it's keyed to a class, not a media
+        query, for that reason.
+
+        The source is 1600x600 (aspect 2.667, so 37.5vw tall at fullWidth).
+        An object-fit crop was tried first to bring the text closer to the
+        torn edges, but a crop just deletes wood at the edges — at the
+        image's thinnest column there isn't much spare margin before a crop
+        starts flattening an edge's peaks into a hard straight line. Squishing
+        instead (scaleY, below) moves both edges toward center without
+        cutting anything off, at any amount — re-tune WOOD_BAND_HEIGHT_VW
+        (and the scale it implies) freely. */}
+    <section id="three-moves" style={{ scrollMarginTop: NAV_OFFSET /* clears the fixed nav */ }}>
+      <div className="homepage-photo-desktop" style={{
+        position: 'relative', zIndex: 3, marginTop: 'calc(-1 * min(max(13vh, 9vw) + 20px, 15vh))', textAlign: 'center',
+        height: `${WOOD_BAND_HEIGHT_VW}vw`, overflow: 'hidden',
       }}>
-        <div style={{ padding: '0 2rem', textAlign: 'center' }}>
-          <div style={{
-            fontFamily: serif, fontSize: STATEMENT_SIZE, fontWeight: 300,
-            letterSpacing: '0.08em', color: SAND, lineHeight: 1.4,
-          }}>
-            Awareness <span style={moveSeparator}>·</span> Acceptance <span style={moveSeparator}>·</span> Integrity
+        {/* Squished, not cropped: full width at its natural 37.5vw height,
+            then scaleY brings both torn edges toward center without cutting
+            any of the artwork off (unlike object-fit crop, which was just
+            deleting wood at the edges). transform-origin defaults to the
+            element's own center, which translateY(-50%) has already placed
+            at this wrapper's center, so the squish stays centered too. */}
+        <div style={{
+          position: 'absolute', top: '50%', left: 0, width: '100%',
+          transform: `translateY(-50%) scaleY(${WOOD_BAND_SCALE_Y})`,
+        }}>
+          <StaticImage src="../images/photos/wood-band.png" alt="" layout="fullWidth"
+            placeholder="none" formats={['auto', 'webp']}
+            style={{ display: 'block', width: '100%', pointerEvents: 'none' }} />
+        </div>
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2,
+        }}>
+          <div style={{ padding: '0 2rem', textAlign: 'center' }}>
+            <div style={{
+              fontFamily: serif, fontSize: STATEMENT_SIZE, fontWeight: 300,
+              letterSpacing: '0.08em', color: SAND, lineHeight: 1.4,
+            }}>
+              Awareness <span style={moveSeparator}>·</span> Acceptance <span style={moveSeparator}>·</span> Integrity
+            </div>
           </div>
+        </div>
+      </div>
+      <div className="homepage-fallback-mobile" style={{
+        textAlign: 'center', padding: '3.5rem 2rem',
+        background: 'linear-gradient(165deg,#3B2F22 0%,#241F1A 100%)',
+      }}>
+        <div style={{
+          fontFamily: serif, fontSize: STATEMENT_SIZE_MOBILE, fontWeight: 300,
+          letterSpacing: '0.08em', color: SAND, lineHeight: 1.4,
+        }}>
+          Awareness <span style={moveSeparator}>·</span> Acceptance <span style={moveSeparator}>·</span> Integrity
         </div>
       </div>
     </section>
 
     {/* ======== About ======== */}
-    {/* 5rem top: this now follows the wood band directly. */}
+    {/* "How Intentional Society began" used to open this section (paired with
+        waterfall.jpg) but moved to /about. This text's own fungus-trunk.jpg is
+        hidden below 768px for mobile page weight — the grid collapses to a
+        single text column on its own once that grid item is display:none. */}
     <section style={{ background: PAPER, padding: '5rem 2rem 8.5rem' }}>
       <div style={{ maxWidth: '900px', margin: '0 auto' }}>
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
           gap: '3rem', alignItems: 'center',
         }}>
-          <figure className="credit-host" style={{ margin: 0, position: 'relative' }}>
-            <PhotoCredit name="Bill Claff" variant="corner" />
-            <StaticImage src="../images/photos/waterfall.jpg" alt="A small waterfall over dark rock in a quiet forest"
-              layout="constrained" width={640} aspectRatio={0.8} placeholder="blurred" formats={['auto', 'webp', 'avif']}
-              style={{ width: '100%', borderRadius: '7px 4px 8px 3px', display: 'block' }} />
-          </figure>
           <div>
             <h2 style={{ ...sectionHeading, margin: '0 0 0.8rem' }}>
-              How Intentional Society began
-            </h2>
-            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1rem', lineHeight: 1.7 }}>
-              In early 2021, a small group began weekly online calls exploring the
-              intersection of relational practices with adult development psychology,
-              seeking to marry theory with practice and understand <em>how</em> we can grow
-              big enough to handle anything life throws at us.
-            </p>
-            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: 0, lineHeight: 1.7 }}>
-              Five+ years and hundreds of gatherings later, we now make up a network of
-              relationships and an ecosystem of affiliated spaces, integrating developmental
-              (perspective-taking) expansion to more parts of our lives as we "be the change"
-              and embody "the more beautiful world our hearts know is possible".
-            </p>
-          </div>
-        </div>
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '3rem', marginTop: '3rem', alignItems: 'center',
-        }}>
-          <div>
-            <h2 style={{ ...sectionHeading, margin: '0 0 0.8rem' }}>
-              What it means
+              Who We Are
             </h2>
             <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1.2rem', lineHeight: 1.7 }}>
-              Intentional Society isn't one place or one thing you do. It's a stance, a way
-              of being — with your evolving self, with others, and with the world around you.
-              We offer spaces for increasing capacity: small group practice spaces, training 
-              spaces, a congregational space, and a livelihood-workshopping space, 
-              loosely linked by a networked relational web which connects and
-              celebrates a multiplicity of journeys. The chaotic complexity of this world is
-              calling each of us to source and lead as best we can, and so we choose to grow
-              our capacity for wise and loving responsiveness.
+              Intentional Society is a free, peer-led community built around relational
+              practices and personal growth. This isn't one place or one thing you do. It's a
+              stance, a way of being — with your evolving self, with others, and with the
+              world around you.
+            </p>
+            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 0.6rem', lineHeight: 1.7 }}>
+              We help increase your capacity through hosted spaces, including:
+            </p>
+            <ul style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1.2rem 1.4rem', padding: 0, lineHeight: 1.7 }}>
+              <li style={{ marginBottom: '0.3rem' }}>small group practice</li>
+              <li style={{ marginBottom: '0.3rem' }}>facilitator training</li>
+              <li style={{ marginBottom: '0.3rem' }}>congregational</li>
+              <li style={{ marginBottom: '0.3rem' }}>livelihood-workshopping</li>
+            </ul>
+            <p style={{ fontSize: '20px', color: BODY_TEXT, margin: '0 0 1.2rem', lineHeight: 1.7 }}>
+              Join us as part of a networked relational web which connects and celebrates a
+              multiplicity of journeys. The chaotic complexity of this world is calling each
+              of us to source and lead as best we can, and so we choose to grow our capacity
+              for wise and loving responsiveness.
             </p>
             <Link to="/about" style={{ fontFamily: serif, fontStyle: 'italic', fontWeight: 500, fontSize: '17px', color: ACCENT, textDecoration: 'none' }}>
               More about us →
             </Link>
           </div>
-          <figure className="credit-host" style={{ margin: 0, position: 'relative' }}>
+          <figure className="credit-host homepage-photo-desktop" style={{ margin: 0, position: 'relative' }}>
             <PhotoCredit name="Bill Claff" variant="corner" />
             <StaticImage src="../images/photos/fungus-trunk.jpg" alt="Layers of turkey-tail fungus climbing a mossy trunk"
               layout="constrained" width={640} aspectRatio={0.8} placeholder="blurred" formats={['auto', 'webp', 'avif']}
@@ -474,55 +571,20 @@ const NamedDefault = () => {
       </div>
     </section>
 
-    {/* ======== Interstitial: the mission ======== */}
-    {/* ice-torn.png already carries transparent, ragged top/bottom edges — no CSS mask needed. */}
-    <section className="credit-host" style={{
-      position: 'relative', zIndex: 3,
-      minHeight: '460px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-    }}>
-      {/* Transparent ragged top/bottom edges must show the PAPER sections
-          through them, so placeholder="none" — a blur-up layer would fill the
-          torn edges with a colored rectangle. */}
-      <StaticImage src="../images/bands/ice-torn.png" alt="" layout="fullWidth"
-        placeholder="none" formats={['auto', 'webp']} objectFit="cover" objectPosition="center"
-        style={{ position: 'absolute', inset: 0, height: '100%', zIndex: 0 }} />
-      <PhotoCredit name="Karla" variant="overlay" />
-      <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1,
-        background: 'radial-gradient(ellipse at 50% 50%, rgba(12,18,24,0.62) 0%, rgba(12,18,24,0.42) 55%, transparent 80%), linear-gradient(180deg, rgba(12,18,24,0.55) 0%, rgba(12,18,24,0.45) 50%, rgba(12,18,24,0.62) 100%)',
-      }} />
-      <div style={{ textAlign: 'center', padding: '4rem 2rem', position: 'relative', zIndex: 2 }}>
-        <div style={{ ...smallcap, color: SAND, marginBottom: '0.5rem' }}>Our mission:</div>
-        {/* Set as verse — each line its own block, so the authored breaks hold. */}
-        <p style={{
-          fontFamily: serif, fontSize: 'clamp(1.4rem,2.5vw,2rem)', fontStyle: 'italic', fontWeight: 400,
-          color: CREAM, maxWidth: '600px', margin: '0 auto', lineHeight: 1.5,
-          textShadow: '0 2px 22px rgba(8,12,16,0.9), 0 1px 4px rgba(8,12,16,0.8)',
-        }}>
-          <span style={{ display: 'block' }}>Those who together are <strong style={missionKey}>becoming</strong></span>
-          <span style={{ display: 'block' }}>the people we <strong style={missionKey}>want</strong> to <strong style={missionKey}>be</strong></span>
-          <span style={{ display: 'block' }}>and <strong style={missionKey}>doing</strong> what we <strong style={missionKey}>value</strong></span>
-          <span style={{ display: 'block' }}>in growing <strong style={missionKey}>integrity</strong> relating to</span>
-          <span style={{ display: 'block' }}>each other, ourselves, and the world</span>
-        </p>
-      </div>
-    </section>
-
     {/* ======== Nav to spaces ======== */}
     <section style={{ background: PAPER, padding: '4rem 2rem 5rem' }}>
-      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <div style={{
           fontFamily: serif, fontSize: '1.6rem', fontWeight: 400, color: HEADING,
           textAlign: 'center', marginBottom: '2.5rem',
         }}>
           What brings you here?
         </div>
-        <div style={cardGrid}>
-          {spaces.map(s => (
+        <div className="space-card-grid" style={cardGrid}>
+          {[...spaces, webCard].map(s => (
             <SpaceCard key={s.title} card={s} image={getImage(cardData[s.photo])} />
           ))}
         </div>
-        <SpaceCard card={webCard} image={getImage(cardData[webCard.photo])} wide />
         <RawStyle>{`
           /* The whole card is one <a>, so it has to look like a target. */
           .space-card {
@@ -538,11 +600,11 @@ const NamedDefault = () => {
           /* Swooped bottom edge: the two horizontal radii sum to 100%, so the
              curves meet in one arc instead of leaving a flat run between. */
           .space-card-photo { border-radius: 0 0 60% 40% / 0 0 26px 9px; }
-          /* Two columns plus the gap between them: with three 1fr columns at a
-             1.5rem gap that's 66.667% - 0.5rem. Below 832px the grid is already
-             down to two columns, where that width is simply the container. */
-          .space-card-wide { width: calc(66.6667% - 0.5rem); margin: 1.5rem auto 0; }
-          @media (max-width: 831px) { .space-card-wide { width: 100%; } }
+          /* Below 900px (Nav2026's own collapse point) auto-fit wraps however
+             many 240px-minimum cards fit; at and above it, all four cards —
+             the web card included, no longer set apart as "wide" — sit in one
+             row of four equal columns. */
+          @media (min-width: 900px) { .space-card-grid { grid-template-columns: repeat(4, 1fr); } }
           .space-card-cta {
             margin-top: auto; padding: 0 1.5rem;
             font-family: ${serif}; font-size: 1.3rem; font-weight: 500;
@@ -569,13 +631,53 @@ const NamedDefault = () => {
       </div>
     </section>
 
+    {/* ======== Interstitial: the mission ======== */}
+    {/* Moved below the nav-to-spaces cards (was between "Who We Are" and the
+        cards) so the cards follow directly after the intro copy above them.
+        ice-torn.png already carries transparent, ragged top/bottom edges —
+        no CSS mask needed. Hidden below 768px for mobile page weight, with a
+        plain-gradient fallback (the same dark wash that sits over the photo
+        at desktop, here as the background itself) swapped in by the shared
+        .homepage-photo-desktop / .homepage-fallback-mobile pair. */}
+    <section>
+      <div className="homepage-photo-desktop mission-flex credit-host" style={{
+        position: 'relative', zIndex: 3, minHeight: '460px', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+      }}>
+        {/* Transparent ragged top/bottom edges must show the PAPER sections
+            through them, so placeholder="none" — a blur-up layer would fill the
+            torn edges with a colored rectangle. */}
+        <StaticImage src="../images/bands/ice-torn.png" alt="" layout="fullWidth"
+          placeholder="none" formats={['auto', 'webp']} objectFit="cover" objectPosition="center"
+          style={{ position: 'absolute', inset: 0, height: '100%', zIndex: 0 }} />
+        <PhotoCredit name="Karla" variant="overlay" />
+        <div style={{
+          position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1,
+          background: 'radial-gradient(ellipse at 50% 50%, rgba(12,18,24,0.62) 0%, rgba(12,18,24,0.42) 55%, transparent 80%), linear-gradient(180deg, rgba(12,18,24,0.55) 0%, rgba(12,18,24,0.45) 50%, rgba(12,18,24,0.62) 100%)',
+        }} />
+        <div style={{ textAlign: 'center', padding: '4rem 2rem', position: 'relative', zIndex: 2 }}>
+          <MissionVerse />
+        </div>
+      </div>
+      <div className="homepage-fallback-mobile mission-flex" style={{
+        minHeight: '400px', alignItems: 'center', justifyContent: 'center',
+        background: 'radial-gradient(ellipse at 50% 50%, rgba(28,38,46,1) 0%, rgba(18,26,32,1) 55%, rgba(12,18,24,1) 100%)',
+      }}>
+        <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
+          <MissionVerse />
+        </div>
+      </div>
+    </section>
+
     {/* ======== Interstitial: testimonials ======== */}
-    <section style={{
-      position: 'relative', background: MOSS_TINT,
-      padding: '4rem 2rem 5rem', overflow: 'hidden',
-    }}>
-      <FullBleedPhoto image="moss.jpg" focus="center" />
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1, background: 'rgba(237,241,233,0.78)' }} />
+    {/* moss.jpg is hidden below 768px for mobile page weight — MOSS_TINT (the
+        color its overlay tints toward) is always the section's own background,
+        so hiding the photo leaves a clean, intentional-looking flat color
+        rather than a gap. */}
+    <section style={{ position: 'relative', background: MOSS_TINT, padding: '4rem 2rem 5rem', overflow: 'hidden' }}>
+      <div className="homepage-photo-desktop" style={{ position: 'absolute', inset: 0 }}>
+        <FullBleedPhoto image="moss.jpg" focus="center" />
+        <div style={{ position: 'absolute', inset: 0, background: 'rgba(237,241,233,0.78)' }} />
+      </div>
       {/* Commented out for now; the tocLine/tocJoin/tocKey styles above are too.
 
           The band above names the moves; this names what they add up to. A flex
@@ -616,6 +718,14 @@ const NamedDefault = () => {
             it reminds me to not give up on aspiring to live fully.
           </Quote>
         </div>
+        <Quote who="Jan" style={{ marginTop: '2rem' }}>
+          After a lengthy journey of introspection and inner healing, I withdrew from the
+          outside world, diving deep into myself. The idea of emerging and reengaging with
+          the world was daunting. However, joining Intentional Society became the haven of
+          genuine connections I had yearned for. Connecting with such warm-hearted and
+          genuine individuals has been a true joy, and I'm profoundly grateful to belong to
+          this community.
+        </Quote>
       </div>
     </section>
 
