@@ -77,6 +77,18 @@ const episodes = [
     ],
     themes: 'soul work, soul logic, dark night of the soul, beauty as guide, spiritual intelligence, imaginal practices, psychopomp work, meaning crisis, acceptance',
   },
+  {
+    slug: 'ep5-robert-cobbold',
+    title: 'Episode 5 — Robert Cobbold: Bringing the Big Picture to Work',
+    guest: 'Robert Cobbold, creator of The Conscious Evolution Podcast',
+    recorded: '2026',
+    body: [
+      "This episode's a bit different. Robert Cobbold is a fellow podcaster and the creator of The Conscious Evolution Podcast, and he's just finished series two, The Journey Within.",
+      'Robert shares how a flash of awakening at a music festival led to newfound sensitivity, years of anxiety, and a long process of integration. He went looking for the secretive Sufis, found a teacher who could put a finger on exactly what he was carrying, and stumbled onto a manifesto that gave him a purpose. After years of failing to explain cultural evolution to people in the pub, he made a podcast instead.',
+      "Unlike most of Shaun's guests, Robert hasn't left the mainstream. He's now head of sales at a reforestation company in Spain, trying to keep the bigger picture alive in a world that reduces a rainforest to a ton of odourless gas. They talk about left brain and right brain, red world and blue world, being a sensitive person in a results-driven job, and the balance between meaning and making a living.",
+    ],
+    themes: 'spiritual awakening, Sufism, conscious evolution, left brain and right brain, carbon markets and nature valuation, reforestation, meaning and livelihood, being of service',
+  },
 ];
 
 const episodeMeta = { fontSize: '15px', color: MUTED, margin: '0.2rem 0 0.9rem', lineHeight: 1.6 };
