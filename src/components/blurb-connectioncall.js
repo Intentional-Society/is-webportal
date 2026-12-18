@@ -5,10 +5,10 @@ import React from 'react';
 // connect.js) import CONNECTION_CALL_URL from here rather than hardcoding
 // their own copy, so the "Join a Connection Call" button can't drift out of
 // sync with this blurb's date the way it did before.
-export const CONNECTION_CALL_URL = 'https://us02web.zoom.us/meeting/register/BOWCeDoUQ2qrwZ6TK-z2JA';
+export const CONNECTION_CALL_URL = 'https://us02web.zoom.us/meeting/register/6HEnstchTmWh5kYGbwgkBA';
 
 const NamedDefault = () => <>
   Our next <a href={CONNECTION_CALL_URL}>
-  IS Connection Call</a> is on <b>Friday, December 11<sup>th</sup> at 1:00-1:55pm Pacific Time (4pm Eastern, 9pm UTC)</b>.
+  IS Connection Call</a> is on <b>Friday, January 8<sup>th</sup> at 1:00-1:55pm Pacific Time (4pm Eastern, 9pm UTC)</b>.
 </>;
 export default NamedDefault;
